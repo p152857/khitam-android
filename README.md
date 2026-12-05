@@ -6,6 +6,8 @@
 - رابط التحميل الدائم: `https://github.com/p152857/khitam-android/releases/latest/download/khitam.apk`
 - التوقيع: الأسرار `KEYSTORE_B64` و`KEYSTORE_PASSWORD` في إعدادات المستودع.
 
-Kaspersky
+Kaspersky - الحسن مدخلي
+
+للتواصل (واتساب): 966537706055
 
 - الإصدار الموقّع بالمفتاح الثابت يبدأ من البناء رقم 3.
