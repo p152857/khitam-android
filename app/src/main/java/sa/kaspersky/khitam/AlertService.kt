@@ -138,7 +138,7 @@ class AlertService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun speak(text: String, after: () -> Unit) {
-        val go = {
+        val go: () -> Unit = {
             val t = tts
             if (t == null || !ttsReady) after() else {
                 pickVoice(t)
@@ -156,6 +156,7 @@ class AlertService : Service(), TextToSpeech.OnInitListener {
                     .replace(Regex("(\\d{1,2}:\\d{2})\\s*ص(?=$|[\\s.,،])"), "$1 صباحًا")
                 if (t.speak(say, TextToSpeech.QUEUE_FLUSH, params, "khitam") != TextToSpeech.SUCCESS) once()
                 h.postDelayed({ once() }, 25_000)
+                Unit
             }
         }
         if (tts != null && !ttsReady) { pendingSpeak = go; h.postDelayed({ pendingSpeak?.let { pendingSpeak = null; after() } }, 4000) } else go()
