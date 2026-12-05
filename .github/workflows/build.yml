@@ -1,0 +1,54 @@
+name: بناء تطبيق ختام
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+
+      - name: مفتاح التوقيع
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/release.keystore; else echo "::warning::لا يوجد مفتاح توقيع، سيُوقَّع بمفتاح تجريبي"; fi
+
+      - name: البناء
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: تسمية الملف
+        run: cp app/build/outputs/apk/release/app-release.apk khitam.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khitam-apk
+          path: khitam.apk
+
+      - name: نشر إصدار للتحميل
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ختام 1.0.${{ github.run_number }}
+          body: تطبيق ختام لأندرويد — تذكيرات إغلاق اليوم الدراسي بصفارة وقراءة صوتية حتى والتطبيق مغلق.
+          files: khitam.apk
+          make_latest: true
