@@ -31,7 +31,10 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/release.keystore; else echo "::warning::لا يوجد مفتاح توقيع، سيُوقَّع بمفتاح تجريبي"; fi
+          if [ -z "$KEYSTORE_B64" ]; then echo "::warning::لا يوجد مفتاح توقيع، سيُوقَّع بمفتاح تجريبي"; exit 0; fi
+          printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > app/release.keystore || { echo "::error::قيمة السر KEYSTORE_B64 غير صالحة، انسخ السطر الطويل كاملًا دون زيادة أو نقص"; exit 1; }
+          keytool -list -keystore app/release.keystore -storepass "$KEYSTORE_PASSWORD" -alias khitam > /dev/null || { echo "::error::كلمة المرور في السر KEYSTORE_PASSWORD لا تطابق مفتاح التوقيع"; exit 1; }
+          echo "✓ مفتاح التوقيع الثابت جاهز"
 
       - name: البناء
         run: |
