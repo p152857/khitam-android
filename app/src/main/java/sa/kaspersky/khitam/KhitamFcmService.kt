@@ -34,7 +34,9 @@ class KhitamFcmService : FirebaseMessagingService() {
             ContextCompat.startForegroundService(this, i)
         } catch (e: Exception) {
             // تعذّر تشغيل الخدمة (قيود النظام): إشعار بصوت الإنذار
-            Notifs.post(this, Config.CH_FALLBACK, title, body, rid, day, level)
+            // تذكير الغياب الهادئ لا يستحق صوت الإنذار الاحتياطي
+            val ch = if (rid.startsWith("absence") && level == "info") Config.CH_QUIET else Config.CH_FALLBACK
+            Notifs.post(this, ch, title, body, rid, day, level)
         }
     }
 
@@ -79,7 +81,9 @@ object Notifs {
             .setColor(0xFFD4AF37.toInt())
             .setContentIntent(contentIntent(ctx))
             .setAutoCancel(true)
-        if (rid.isNotEmpty() && rid != "manual" && rid != "open") {
+        if (rid.startsWith("absence")) {
+            b.addAction(0, "✅ تم الإدخال والتثبيت", actionIntent(ctx, ActionReceiver.ABS_DONE, day, 3))
+        } else if (rid.isNotEmpty() && rid != "manual" && rid != "open") {
             b.addAction(0, "✅ أغلقتُ اليوم", actionIntent(ctx, ActionReceiver.CLOSED, day, 1))
         }
         if (playing) b.addAction(0, "🔇 إيقاف الصوت", actionIntent(ctx, ActionReceiver.STOP, day, 2))
