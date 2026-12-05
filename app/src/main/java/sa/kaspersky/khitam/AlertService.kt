@@ -125,9 +125,9 @@ class AlertService : Service(), TextToSpeech.OnInitListener {
             val ar = t.voices?.filter { it.locale.language == "ar" && !it.isNetworkConnectionRequired } ?: emptyList()
             val all = if (ar.isNotEmpty()) ar else (t.voices?.filter { it.locale.language == "ar" } ?: emptyList())
             if (all.isEmpty()) { t.language = Locale("ar", "SA"); return }
-            // أسماء أصوات Google العربية: ard/arz رجالي غالبًا، arc/are أنثوي غالبًا
-            val maleHint = Regex("(ard|arz|male|#male)", RegexOption.IGNORE_CASE)
-            val femaleHint = Regex("(arc|are|female|#female)", RegexOption.IGNORE_CASE)
+            // أسماء أصوات Google العربية (بالتجربة على الجهاز): arc/are رجالي، ard/arz أنثوي
+            val maleHint = Regex("(arc|are|#male|(^|[^e])male)", RegexOption.IGNORE_CASE)
+            val femaleHint = Regex("(ard|arz|female)", RegexOption.IGNORE_CASE)
             val v = all.firstOrNull { (if (male) maleHint else femaleHint).containsMatchIn(it.name) }
                 ?: all.firstOrNull { it.locale.country.equals("SA", true) } ?: all.first()
             t.voice = v
